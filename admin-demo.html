@@ -17,7 +17,11 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <form id="form"><input id="editId" type="hidden">
 <label for="name">Название фрукта</label><input id="name" required maxlength="80" placeholder="Например, Яблоки">
 <label for="category">Категория товара</label><select id="category"></select>
-<div class="actions" style="margin-top:8px"><input id="newCategory" maxlength="40" placeholder="Новая категория" style="flex:1;min-width:150px"><button type="button" id="addCategory">Добавить категорию</button><button type="button" id="deleteCategory" class="danger">Удалить выбранную</button></div>
+<div class="panel" style="padding:12px;margin-top:8px">
+<label for="newCategory">Название категории</label>
+<input id="newCategory" maxlength="40" placeholder="Введи название категории">
+<div class="actions"><button type="button" id="addCategory" class="primary">＋ Добавить</button><button type="button" id="renameCategory">Переименовать выбранную</button><button type="button" id="deleteCategory" class="danger">Удалить выбранную</button></div>
+</div>
 <label for="price">Цена за штуку (сом)</label><input id="price" type="number" min="0" step="1" required placeholder="Например, 120">
 
 <label for="stock">Количество в наличии (штук)</label><input id="stock" type="number" min="0" step="1" required placeholder="Например, 15">
@@ -38,7 +42,8 @@ const $=id=>document.getElementById(id);let photoData='';
 function persist(){localStorage.setItem(KEY,JSON.stringify(products));render()}
 function reset(){$('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить фрукт';$('cancel').hidden=true;renderCategories()}
 $('addCategory').onclick=()=>{const name=$('newCategory').value.trim();if(!name)return alert('Введи название категории');if(categories.some(x=>x.toLowerCase()===name.toLowerCase()))return alert('Такая категория уже есть');categories.push(name);saveCategories();renderCategories(name);$('newCategory').value=''};
-$('deleteCategory').onclick=()=>{const name=$('category').value;if(!name)return;if(!confirm('Удалить категорию «'+name+'» из списка?'))return;categories=categories.filter(x=>x!==name);if(!categories.length)categories=['Другое'];saveCategories();renderCategories()};
+$('renameCategory').onclick=()=>{const old=$('category').value;const name=$('newCategory').value.trim();if(!old)return alert('Сначала выбери категорию');if(!name)return alert('Введи новое название');if(categories.some(x=>x.toLowerCase()===name.toLowerCase()&&x!==old))return alert('Такая категория уже есть');categories=categories.map(x=>x===old?name:x);products=products.map(p=>p.category===old?{...p,category:name}:p);saveCategories();localStorage.setItem(KEY,JSON.stringify(products));renderCategories(name);render();$('newCategory').value='';alert('Категория переименована')};
+$('deleteCategory').onclick=()=>{const name=$('category').value;if(!name)return alert('Сначала выбери категорию');if(!confirm('Удалить категорию «'+name+'» из списка?'))return;categories=categories.filter(x=>x!==name);if(!categories.length)categories=['Другое'];products=products.map(p=>p.category===name?{...p,category:'Другое'}:p);saveCategories();localStorage.setItem(KEY,JSON.stringify(products));renderCategories();render();$('newCategory').value='';};
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f){photoData='';return}if(f.size>1500000){alert('Выберите изображение меньше 1,5 МБ');e.target.value='';return}const r=new FileReader();r.onload=()=>photoData=r.result;r.readAsDataURL(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const old=products.find(p=>p.id===id);const p={id:id||String(Date.now()),name:$('name').value.trim(),category:$('category').value,price:Number($('price').value),unit:'шт',stock:Number($('stock').value),desc:$('desc').value.trim(),photo:photoData||(old&&old.photo)||''};if(old)products=products.map(x=>x.id===id?p:x);else products.unshift(p);persist();reset()});
 $('cancel').onclick=reset;
