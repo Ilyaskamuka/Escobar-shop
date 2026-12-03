@@ -45,6 +45,20 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <p class="warning">Данные товаров и категорий хранятся в общей базе Supabase. Фотографии пока сохраняются как данные изображения в записи товара. Не вводи данные клиентов.</p>
 </section></main>
 <script>
+window.sendPasswordReset=async function(){
+ const status=document.getElementById('forgotStatus');
+ const button=document.getElementById('forgotButton');
+ status.textContent='Кнопка нажата. Подключаюсь к сервису…';
+ if(button)button.disabled=true;
+ try{
+  if(!window.supabase||!window.supabase.createClient)throw new Error('Библиотека Supabase не загрузилась. Обнови страницу или открой её в Safari.');
+  const client=window.supabase.createClient('https://smvldfyisydrsfocqxef.supabase.co','sb_publishable_g2SRI6oxA0Lu-Ouh6G8jpg_aPLAxENp');
+  const {error}=await client.auth.resetPasswordForEmail('Klinyt5@gmail.com',{redirectTo:'https://ilyaskamuka.github.io/Escobar-shop/admin-demo.html'});
+  if(error)throw error;
+  status.textContent='Запрос принят Supabase. Проверь почту и папку Спам.';
+ }catch(err){status.textContent='Ошибка: '+(err?.message||String(err));}
+ finally{if(button)button.disabled=false;}
+};
 const SUPABASE_URL='https://smvldfyisydrsfocqxef.supabase.co';
 const SUPABASE_KEY='sb_publishable_g2SRI6oxA0Lu-Ouh6G8jpg_aPLAxENp';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -67,7 +81,7 @@ function render(){
 function resetForm(){$('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить фрукт';$('cancel').hidden=true;renderCategories()}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();const button=$('loginForm').querySelector('button[type="submit"]');const email=$('email').value.trim();const password=$('password').value;button.disabled=true;button.textContent='Вхожу…';msg('loginStatus','Проверяю email и пароль…');try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error){msg('loginStatus','Ошибка входа: '+error.message);return}if(!data?.session||!data?.user){msg('loginStatus','Вход не подтверждён: Supabase не вернул пользователя и сессию.');return}$('login').classList.add('hidden');$('app').classList.remove('hidden');msg('signedIn','Вошёл: '+(data.user.email||''));msg('dataStatus','Вход успешен. Загружаю данные…');await loadData()}catch(err){msg('loginStatus','Ошибка входа: '+(err?.message||String(err)))}finally{button.disabled=false;button.textContent='Войти'}});
 async function showApp(){try{const {data,error}=await db.auth.getUser();if(error)throw error;const user=data?.user;if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return}$('login').classList.add('hidden');$('app').classList.remove('hidden');msg('signedIn','Вошёл: '+user.email);await loadData()}catch(err){msg('loginStatus','Не удалось проверить сессию: '+(err?.message||String(err)))}}
-window.sendPasswordReset=async function(){const button=document.getElementById('forgotButton');const status=document.getElementById('forgotStatus');button.disabled=true;status.textContent='Отправляю ссылку на Klinyt5@gmail.com…';try{const client=window.supabase.createClient('https://smvldfyisydrsfocqxef.supabase.co','sb_publishable_g2SRI6oxA0Lu-Ouh6G8jpg_aPLAxENp');const {error}=await client.auth.resetPasswordForEmail('Klinyt5@gmail.com',{redirectTo:'https://ilyaskamuka.github.io/Escobar-shop/admin-demo.html'});if(error)throw error;status.textContent='Supabase принял запрос. Проверь Klinyt5@gmail.com и папку Спам.';}catch(err){status.textContent='Ошибка: '+(err?.message||String(err));}finally{button.disabled=false}};
+
 $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,confirm=$('confirmPassword').value;if(p!==confirm){msg('recoveryStatus','Пароли не совпадают.');return}const button=$('recoveryForm').querySelector('button[type="submit"]');button.disabled=true;msg('recoveryStatus','Сохраняю новый пароль…');try{const {error}=await db.auth.updateUser({password:p});if(error)throw error;msg('recoveryStatus','Пароль изменён. Теперь войди с новым паролем.');$('recoveryForm').reset();$('recovery').classList.add('hidden');$('login').classList.remove('hidden');}catch(err){msg('recoveryStatus','Ошибка смены пароля: '+(err?.message||String(err)))}finally{button.disabled=false}});
 $('logout').onclick=async()=>{await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';msg('loginStatus','Ты вышел из панели.')};
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f){photoData='';return}if(f.size>1500000){alert('Выбери изображение меньше 1,5 МБ');e.target.value='';return}const reader=new FileReader();reader.onload=()=>photoData=reader.result;reader.readAsDataURL(f)});
