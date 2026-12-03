@@ -16,7 +16,8 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <section class="panel"><h2 id="formTitle" style="margin:0 0 8px">Добавить фрукт</h2>
 <form id="form"><input id="editId" type="hidden">
 <label for="name">Название фрукта</label><input id="name" required maxlength="80" placeholder="Например, Яблоки">
-<label for="category">Категория</label><select id="category"><option>Яблоки и груши</option><option>Цитрусовые</option><option>Бананы</option><option>Ягоды</option><option>Виноград</option><option>Экзотические фрукты</option><option>Другое</option></select>
+<label for="category">Категория товара</label><select id="category"></select>
+<div class="actions" style="margin-top:8px"><input id="newCategory" maxlength="40" placeholder="Новая категория" style="flex:1;min-width:150px"><button type="button" id="addCategory">Добавить категорию</button><button type="button" id="deleteCategory" class="danger">Удалить выбранную</button></div>
 <label for="price">Цена за штуку (сом)</label><input id="price" type="number" min="0" step="1" required placeholder="Например, 120">
 
 <label for="stock">Количество в наличии (штук)</label><input id="stock" type="number" min="0" step="1" required placeholder="Например, 15">
@@ -27,16 +28,23 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <h2 style="margin-top:26px">Ассортимент</h2><div id="list" class="list"></div>
 <p class="warning">Демонстрационная версия: данные сохраняются только в этом браузере на этом устройстве. Пока нет общей базы, входа администратора и синхронизации с Telegram-магазином. Не вводите данные клиентов.</p>
 </main><script>
-const KEY='escobar_fruit_admin_v1';let products=[];try{products=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){products=[]}
+const KEY='escobar_fruit_admin_v1', CATKEY='escobar_fruit_categories_v1';
+let products=[];try{products=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){products=[]}
+const DEFAULT_CATEGORIES=['Яблоки и груши','Цитрусовые','Бананы','Ягоды','Виноград','Экзотические фрукты','Другое'];
+let categories=[];try{categories=JSON.parse(localStorage.getItem(CATKEY)||'null')||DEFAULT_CATEGORIES.slice()}catch(e){categories=DEFAULT_CATEGORIES.slice()}
+function saveCategories(){localStorage.setItem(CATKEY,JSON.stringify(categories))}
+function renderCategories(selected){const el=$('category');el.innerHTML=categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');if(selected&&categories.includes(selected))el.value=selected;}
 const $=id=>document.getElementById(id);let photoData='';
 function persist(){localStorage.setItem(KEY,JSON.stringify(products));render()}
-function reset(){$('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить фрукт';$('cancel').hidden=true}
+function reset(){$('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить фрукт';$('cancel').hidden=true;renderCategories()}
+$('addCategory').onclick=()=>{const name=$('newCategory').value.trim();if(!name)return alert('Введи название категории');if(categories.some(x=>x.toLowerCase()===name.toLowerCase()))return alert('Такая категория уже есть');categories.push(name);saveCategories();renderCategories(name);$('newCategory').value=''};
+$('deleteCategory').onclick=()=>{const name=$('category').value;if(!name)return;if(!confirm('Удалить категорию «'+name+'» из списка?'))return;categories=categories.filter(x=>x!==name);if(!categories.length)categories=['Другое'];saveCategories();renderCategories()};
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f){photoData='';return}if(f.size>1500000){alert('Выберите изображение меньше 1,5 МБ');e.target.value='';return}const r=new FileReader();r.onload=()=>photoData=r.result;r.readAsDataURL(f)});
 $('form').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const old=products.find(p=>p.id===id);const p={id:id||String(Date.now()),name:$('name').value.trim(),category:$('category').value,price:Number($('price').value),unit:'шт',stock:Number($('stock').value),desc:$('desc').value.trim(),photo:photoData||(old&&old.photo)||''};if(old)products=products.map(x=>x.id===id?p:x);else products.unshift(p);persist();reset()});
 $('cancel').onclick=reset;
-function edit(id){const p=products.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('name').value=p.name;$('category').value=p.category;$('price').value=p.price;$('stock').value=p.stock;$('desc').value=p.desc;photoData=p.photo;$('formTitle').textContent='Изменить фрукт';$('cancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+function edit(id){const p=products.find(x=>x.id===id);if(!p)return;if(p.category&&!categories.includes(p.category)){categories.push(p.category);saveCategories()}renderCategories(p.category);$('editId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('stock').value=p.stock;$('desc').value=p.desc;photoData=p.photo;$('formTitle').textContent='Изменить фрукт';$('cancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
 function removeItem(id){if(confirm('Удалить этот фрукт из каталога?')){products=products.filter(p=>p.id!==id);persist()}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){$('total').textContent=products.length;$('units').textContent=products.reduce((s,p)=>s+p.stock,0).toLocaleString('ru-RU');$('list').innerHTML=products.length?products.map(p=>'<article class="item"><div class="thumb">'+(p.photo?'<img src="'+p.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':'🍎')+'</div><div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · '+p.price.toLocaleString('ru-RU')+' сом/шт. · Остаток: '+p.stock+' шт.'+'</small></div><button onclick="edit(\''+p.id+'\')">Изм.</button><button class="danger" onclick="removeItem(\''+p.id+'\')">×</button></article>').join(''):'<div class="empty">Пока нет фруктов. Добавьте первую позицию выше.</div>'}
-render();
+renderCategories();render();
 </script></body></html>
