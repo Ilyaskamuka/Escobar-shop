@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>Сброс пароля · ESCOBAR FRUIT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#29113c 0,transparent 40%),#090711;color:#f8f5ff;font:17px Arial,sans-serif;display:grid;place-items:center;padding:20px}.card{width:min(100%,520px);padding:26px;background:#171020;border:1px solid #39254b;border-radius:18px}.brand{font-weight:900;letter-spacing:3px;color:#e9d5ff;font-size:22px}h1{font-size:27px;margin:26px 0 12px}p{color:#cbbbd8;line-height:1.5}button{width:100%;padding:16px;border:0;border-radius:12px;background:#a855f7;color:white;font-size:17px;font-weight:700;margin-top:16px}button:disabled{opacity:.6}input{width:100%;padding:15px;border:1px solid #56366f;border-radius:11px;background:#0e0a15;color:white;font-size:17px;margin-top:8px}.status{min-height:52px;overflow-wrap:anywhere}.muted{font-size:14px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">ESCOBAR · FRUIT</div>
+<h1>Восстановление пароля</h1>
+<p>Нажми кнопку ниже. Мы отправим письмо со ссылкой для установки нового пароля на адрес администратора.</p>
+<label for="email">Email администратора</label>
+<input id="email" type="email" value="Klinyt5@gmail.com" autocomplete="email">
+<button id="send" type="button">Отправить ссылку на сброс пароля</button>
+<p id="status" class="status" aria-live="polite">Готово к отправке.</p>
+<p class="muted">Если письмо не приходит, проверь папку «Спам». Сам пароль здесь не вводится.</p>
+</main>
+<script>
+(function(){
+ const btn=document.getElementById('send');
+ const status=document.getElementById('status');
+ btn.addEventListener('click',async function(){
+  const email=document.getElementById('email').value.trim();
+  if(!email){status.textContent='Введи email администратора.';return;}
+  btn.disabled=true;status.textContent='Отправляю запрос в Supabase…';
+  try{
+   const endpoint='https://smvldfyisydrsfocqxef.supabase.co/auth/v1/recover?redirect_to='+encodeURIComponent('https://ilyaskamuka.github.io/Escobar-shop/admin-demo.html');
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_g2SRI6oxA0Lu-Ouh6G8jpg_aPLAxENp'},body:JSON.stringify({email})});
+   const body=await response.text();
+   if(!response.ok)throw new Error('HTTP '+response.status+': '+body);
+   status.textContent='Запрос принят Supabase. Проверь '+email+' и папку «Спам».';
+  }catch(error){status.textContent='Не удалось отправить: '+(error.message||String(error));}
+  finally{btn.disabled=false;}
+ });
+})();
+</script>
+</body>
+</html>
