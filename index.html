@@ -8,84 +8,98 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#09070f;
- color:white;
+ margin:0;background:#08060d;color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:25px 20px;
- background:#120b20;
- border-bottom:1px solid #54258b;
+ padding:22px;background:#100b18;
+ border-bottom:1px solid #51247d;
+ display:flex;justify-content:space-between;
+ align-items:center;
 }
-.logo{
- font-size:27px;
- font-weight:900;
- letter-spacing:3px;
- color:#b77aff;
-}
-header p{color:#aaa;font-size:12px}
-main{padding:22px}
+.logo{font-size:24px;font-weight:900;letter-spacing:3px;color:#c18aff}
+.menu{color:#c18aff;font-size:22px}
+main{padding:20px;max-width:650px;margin:auto}
 .hero{
- padding:28px 20px;
- border-radius:18px;
- background:linear-gradient(135deg,#301052,#100b19);
+ padding:30px 20px;border-radius:20px;
+ background:linear-gradient(130deg,#4b1977,#160b25,#090710);
+ border:1px solid #7440a0;
+ animation:appear 1s ease;
+ box-shadow:0 0 30px #7128a533;
 }
-.hero h1{font-size:30px}
-.hero p{color:#c7b6d9}
-h2{margin-top:30px}
-.catalog{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
+.hero small{color:#d5aaff;letter-spacing:3px}
+.hero h1{font-size:32px;margin:15px 0}
+.hero p{color:#d3c3e0;line-height:1.5}
+.section-title{margin:30px 0 16px;font-size:21px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .card{
- background:#171020;
- border:1px solid #39234e;
- border-radius:15px;
- padding:17px;
- min-height:130px;
+ background:#171020;border:1px solid #38234d;
+ padding:19px;border-radius:16px;
+ transition:.3s;
 }
-.card h3{color:#c99aff}
-.card p{color:#aaa;font-size:13px}
-button{
- background:#873be0;
- color:white;
- border:0;
- border-radius:10px;
- padding:12px;
- width:100%;
- font-weight:bold;
+.card:hover{transform:translateY(-4px);border-color:#a45de5}
+.card .symbol{font-size:28px;color:#bf83ff}
+.card h3{font-size:16px;margin:12px 0 7px}
+.card p{font-size:12px;color:#aaa;line-height:1.5}
+.button{
+ display:block;text-align:center;text-decoration:none;
+ background:linear-gradient(90deg,#6424a2,#a34de5);
+ color:white;padding:14px;border-radius:12px;
+ margin-top:18px;font-weight:bold;
 }
-footer{
- text-align:center;
- padding:30px;
- color:#888;
+.info{
+ margin-top:22px;padding:18px;
+ background:#130d1c;border-radius:15px;
+ color:#cbb8df;line-height:1.7;font-size:13px;
+}
+footer{text-align:center;padding:35px;color:#78678a;font-size:12px}
+@keyframes appear{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
 }
 </style>
 </head>
 <body>
 <header>
- <div class="logo">ESCOBAR SHOP</div>
- <p>PREMIUM SHOPPING EXPERIENCE</p>
+ <div class="logo">ESCOBAR</div>
+ <div class="menu">✦ SHOP</div>
 </header>
 <main>
  <section class="hero">
-  <h1>Добро пожаловать!</h1>
-  <p>Стиль. Качество. Выбор.</p>
+  <small>WELCOME TO</small>
+  <h1>ESCOBAR SHOP</h1>
+  <p>Стиль. Качество. Индивидуальность.</p>
+  <a href="#catalog" class="button">ОТКРЫТЬ КАТАЛОГ</a>
  </section>
- <h2>Каталог товаров</h2>
- <div class="catalog">
+
+ <h2 class="section-title" id="catalog">НАШ МАГАЗИН</h2>
+ <div class="grid">
   <div class="card">
+   <div class="symbol">✦</div>
    <h3>Категория 01</h3>
-   <p>Наш ассортимент</p>
-   <button>Подробнее</button>
+   <p>Ознакомьтесь с ассортиментом</p>
   </div>
   <div class="card">
+   <div class="symbol">◆</div>
    <h3>Категория 02</h3>
-   <p>Наш ассортимент</p>
-   <button>Подробнее</button>
+   <p>Новые коллекции и товары</p>
   </div>
+  <div class="card">
+   <div class="symbol">✧</div>
+   <h3>Новинки</h3>
+   <p>Последние поступления</p>
+  </div>
+  <div class="card">
+   <div class="symbol">◇</div>
+   <h3>Информация</h3>
+   <p>О нашем магазине</p>
+  </div>
+ </div>
+
+ <div class="info">
+  <b>ESCOBAR SHOP</b><br>
+  Добро пожаловать в наш магазин.<br>
+  Свяжитесь с нами для получения информации.
  </div>
 </main>
 <footer>ESCOBAR SHOP © 2026</footer>
