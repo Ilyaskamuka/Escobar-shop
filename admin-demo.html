@@ -17,9 +17,10 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <form id="loginForm">
 <label for="email">Email</label><input id="email" type="email" value="Klinyt5@gmail.com" required autocomplete="username">
 <label for="password">Пароль</label><input id="password" type="password" required autocomplete="current-password" placeholder="Твой пароль Supabase">
-<div class="actions"><button class="primary" type="submit">Войти</button></div>
+<div class="actions"><button class="primary" type="submit">Войти</button><button type="button" id="forgotPassword">Забыли пароль?</button></div>
 <p id="loginStatus" class="status">Войди с паролем, который задал при создании пользователя в Supabase.</p>
 </form></section>
+<section id="recovery" class="panel hidden"><h1 style="margin-top:0">Сброс пароля</h1><form id="recoveryForm"><label for="newPassword">Новый пароль</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Минимум 8 символов"><label for="confirmPassword">Повтори новый пароль</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Повтори пароль"><div class="actions"><button class="primary" type="submit">Сохранить новый пароль</button></div><p id="recoveryStatus" class="status">Введи новый пароль дважды.</p></form></section>
 <section id="app" class="hidden">
 <div class="actions" style="justify-content:space-between"><span id="signedIn" class="status"></span><button id="logout">Выйти</button></div>
 <h1>Управление товарами</h1>
@@ -65,6 +66,8 @@ function render(){
 function resetForm(){$('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить фрукт';$('cancel').hidden=true;renderCategories()}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();const button=$('loginForm').querySelector('button[type="submit"]');const email=$('email').value.trim();const password=$('password').value;button.disabled=true;button.textContent='Вхожу…';msg('loginStatus','Проверяю email и пароль…');try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error){msg('loginStatus','Ошибка входа: '+error.message);return}if(!data?.session||!data?.user){msg('loginStatus','Вход не подтверждён: Supabase не вернул пользователя и сессию.');return}$('login').classList.add('hidden');$('app').classList.remove('hidden');msg('signedIn','Вошёл: '+(data.user.email||''));msg('dataStatus','Вход успешен. Загружаю данные…');await loadData()}catch(err){msg('loginStatus','Ошибка входа: '+(err?.message||String(err)))}finally{button.disabled=false;button.textContent='Войти'}});
 async function showApp(){try{const {data,error}=await db.auth.getUser();if(error)throw error;const user=data?.user;if(!user){$('login').classList.remove('hidden');$('app').classList.add('hidden');return}$('login').classList.add('hidden');$('app').classList.remove('hidden');msg('signedIn','Вошёл: '+user.email);await loadData()}catch(err){msg('loginStatus','Не удалось проверить сессию: '+(err?.message||String(err)))}}
+$('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){msg('loginStatus','Сначала укажи email.');$('email').focus();return}const button=$('forgotPassword');button.disabled=true;msg('loginStatus','Отправляю письмо для сброса…');try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://ilyaskamuka.github.io/Escobar-shop/admin-demo.html'});if(error)throw error;msg('loginStatus','Если адрес зарегистрирован, письмо для смены пароля отправлено. Проверь входящие и папку Спам.')}catch(err){msg('loginStatus','Не удалось отправить письмо: '+(err?.message||String(err)))}finally{button.disabled=false}});
+$('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,confirm=$('confirmPassword').value;if(p!==confirm){msg('recoveryStatus','Пароли не совпадают.');return}const button=$('recoveryForm').querySelector('button[type="submit"]');button.disabled=true;msg('recoveryStatus','Сохраняю новый пароль…');try{const {error}=await db.auth.updateUser({password:p});if(error)throw error;msg('recoveryStatus','Пароль изменён. Теперь войди с новым паролем.');$('recoveryForm').reset();$('recovery').classList.add('hidden');$('login').classList.remove('hidden');}catch(err){msg('recoveryStatus','Ошибка смены пароля: '+(err?.message||String(err)))}finally{button.disabled=false}});
 $('logout').onclick=async()=>{await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';msg('loginStatus','Ты вышел из панели.')};
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f){photoData='';return}if(f.size>1500000){alert('Выбери изображение меньше 1,5 МБ');e.target.value='';return}const reader=new FileReader();reader.onload=()=>photoData=reader.result;reader.readAsDataURL(f)});
 $('form').addEventListener('submit',async e=>{e.preventDefault();const id=$('editId').value;const old=products.find(p=>p.id===id);const variants=$('variants').value.split('\n').map(line=>{const parts=line.split('|');return {name:(parts[0]||'').trim(),price:Number((parts[1]||'').trim()),stock:Number((parts[2]||'').trim())}}).filter(v=>v.name&&Number.isFinite(v.price)&&v.price>=0&&Number.isInteger(v.stock)&&v.stock>=0);
@@ -78,15 +81,16 @@ $('renameCategory').onclick=async()=>{const id=$('category').value,name=$('newCa
 $('deleteCategory').onclick=async()=>{const id=$('category').value;if(!id)return alert('Сначала выбери категорию');if(!confirm('Удалить выбранную категорию? Товары останутся без категории.'))return;const {error}=await db.from('categories').delete().eq('id',id);if(error){msg('dataStatus','Не удалось удалить категорию: '+error.message);return}await loadData()};
 window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;renderCategories(p.category_id);$('editId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('stock').value=p.stock;$('desc').value=p.description||'';$('variants').value=(p.variants||[]).map(v=>v.name+' | '+Number(v.price??p.price)+' | '+v.stock).join('\n');photoData=p.photo_url||'';$('formTitle').textContent='Изменить фрукт';$('cancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})};
 window.deleteProduct=async id=>{if(!confirm('Удалить этот фрукт?'))return;const {error}=await db.from('products').delete().eq('id',id);if(error){msg('dataStatus','Не удалось удалить: '+error.message);return}await loadData()};
-db.auth.onAuthStateChange((_event,session)=>{
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  $('login').classList.add('hidden');$('app').classList.add('hidden');$('recovery').classList.remove('hidden');
+  return;
+ }
  if(session){
-  $('login').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  msg('signedIn','Вошёл: '+(session.user?.email||''));
-  setTimeout(()=>loadData(),0);
+  $('recovery').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');
+  msg('signedIn','Вошёл: '+(session.user?.email||''));setTimeout(()=>loadData(),0);
  }else{
-  $('app').classList.add('hidden');
-  $('login').classList.remove('hidden');
+  $('app').classList.add('hidden');$('recovery').classList.add('hidden');$('login').classList.remove('hidden');
  }
 });
 showApp();
