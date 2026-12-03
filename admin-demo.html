@@ -78,6 +78,16 @@ $('renameCategory').onclick=async()=>{const id=$('category').value,name=$('newCa
 $('deleteCategory').onclick=async()=>{const id=$('category').value;if(!id)return alert('Сначала выбери категорию');if(!confirm('Удалить выбранную категорию? Товары останутся без категории.'))return;const {error}=await db.from('categories').delete().eq('id',id);if(error){msg('dataStatus','Не удалось удалить категорию: '+error.message);return}await loadData()};
 window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;renderCategories(p.category_id);$('editId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('stock').value=p.stock;$('desc').value=p.description||'';$('variants').value=(p.variants||[]).map(v=>v.name+' | '+Number(v.price??p.price)+' | '+v.stock).join('\n');photoData=p.photo_url||'';$('formTitle').textContent='Изменить фрукт';$('cancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})};
 window.deleteProduct=async id=>{if(!confirm('Удалить этот фрукт?'))return;const {error}=await db.from('products').delete().eq('id',id);if(error){msg('dataStatus','Не удалось удалить: '+error.message);return}await loadData()};
-db.auth.onAuthStateChange((_event,session)=>{if(session)showApp()});
+db.auth.onAuthStateChange((_event,session)=>{
+ if(session){
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  msg('signedIn','Вошёл: '+(session.user?.email||''));
+  setTimeout(()=>loadData(),0);
+ }else{
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+ }
+});
 showApp();
 </script></body></html>
