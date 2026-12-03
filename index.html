@@ -1,107 +1,58 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090611">
 <title>ESCOBAR SHOP</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#08060d;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;background:#100b18;
- border-bottom:1px solid #51247d;
- display:flex;justify-content:space-between;
- align-items:center;
-}
-.logo{font-size:24px;font-weight:900;letter-spacing:3px;color:#c18aff}
-.menu{color:#c18aff;font-size:22px}
-main{padding:20px;max-width:650px;margin:auto}
-.hero{
- padding:30px 20px;border-radius:20px;
- background:linear-gradient(130deg,#4b1977,#160b25,#090710);
- border:1px solid #7440a0;
- animation:appear 1s ease;
- box-shadow:0 0 30px #7128a533;
-}
-.hero small{color:#d5aaff;letter-spacing:3px}
-.hero h1{font-size:32px;margin:15px 0}
-.hero p{color:#d3c3e0;line-height:1.5}
-.section-title{margin:30px 0 16px;font-size:21px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.card{
- background:#171020;border:1px solid #38234d;
- padding:19px;border-radius:16px;
- transition:.3s;
-}
-.card:hover{transform:translateY(-4px);border-color:#a45de5}
-.card .symbol{font-size:28px;color:#bf83ff}
-.card h3{font-size:16px;margin:12px 0 7px}
-.card p{font-size:12px;color:#aaa;line-height:1.5}
-.button{
- display:block;text-align:center;text-decoration:none;
- background:linear-gradient(90deg,#6424a2,#a34de5);
- color:white;padding:14px;border-radius:12px;
- margin-top:18px;font-weight:bold;
-}
-.info{
- margin-top:22px;padding:18px;
- background:#130d1c;border-radius:15px;
- color:#cbb8df;line-height:1.7;font-size:13px;
-}
-footer{text-align:center;padding:35px;color:#78678a;font-size:12px}
-@keyframes appear{
- from{opacity:0;transform:translateY(15px)}
- to{opacity:1;transform:translateY(0)}
-}
+:root{--bg:#090611;--panel:#151020;--panel2:#1d142b;--violet:#a855f7;--violet2:#7c3aed;--muted:#b7a9c8;--line:#38234d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#0b0712ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:23px;font-weight:900;letter-spacing:4px;color:#d7b5ff;text-shadow:0 0 18px #9333ea88}.nav-right{display:flex;align-items:center;gap:18px}.nav-link{font-size:13px;color:#ddd}.cart-button,.primary{border:0;background:linear-gradient(100deg,#7c3aed,#c026d3);color:white;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow:0 0 22px #9333ea35}
+main{max-width:1100px;margin:auto;padding:24px 20px 65px}
+.hero{min-height:330px;padding:clamp(28px,6vw,64px);border:1px solid #63349a;border-radius:20px;background:radial-gradient(ellipse at 78% 20%,#6425a455 0,transparent 48%),linear-gradient(125deg,#241333,#100a19 65%);display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 55px #4c1d9530}
+.eyebrow{color:#d8b4fe;letter-spacing:4px;font-size:12px;font-weight:bold}.hero h1{font-size:clamp(40px,8vw,72px);line-height:.98;margin:17px 0;letter-spacing:2px;text-shadow:0 0 30px #a855f755}.hero p{color:#d1c4df;max-width:540px;line-height:1.6;margin:0 0 24px}.hero .primary{align-self:flex-start}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:38px 0 17px}.section-head h2{font-size:24px;margin:0}.section-head span{font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:10px;margin-bottom:18px}.tools input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:white;outline:none}.tools input:focus{border-color:var(--violet);box-shadow:0 0 0 3px #a855f722}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product{background:linear-gradient(145deg,#1b1327,#110c19);border:1px solid #3b2850;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0;transition:.2s}.product:hover{transform:translateY(-3px);border-color:#9653d2;box-shadow:0 10px 30px #7c3aed20}
+.product-art{height:155px;background:radial-gradient(circle at 50% 45%,#6526a455,transparent 60%),linear-gradient(135deg,#21142f,#100b17);display:grid;place-items:center;color:#d8b4fe;font-size:48px;text-shadow:0 0 25px #a855f7}
+.product-body{padding:15px;display:flex;flex-direction:column;flex:1}.product small{color:#c084fc;letter-spacing:1px}.product h3{font-size:17px;margin:9px 0}.product p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px;flex:1}.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-weight:800;color:#f1e6ff}.add{border:1px solid #a855f7;background:#30164a;color:#e9d5ff;padding:9px 11px;border-radius:9px;cursor:pointer;font-weight:bold}.add:hover{background:#7c3aed;color:white}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:35px}.info{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:13px}.info b{color:#d8b4fe;display:block;margin-bottom:7px}.info span{font-size:13px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#82738f;border-top:1px solid var(--line);padding:26px 15px;font-size:12px}
+.overlay{position:fixed;inset:0;background:#000b;z-index:10;display:none;justify-content:flex-end}.overlay.open{display:flex}.drawer{background:#110b19;width:min(440px,100%);height:100%;padding:22px;overflow:auto;border-left:1px solid #563078}.drawer-head{display:flex;justify-content:space-between;align-items:center}.drawer h2{margin:0}.close{background:none;border:0;color:white;font-size:28px;cursor:pointer}.cart-line{display:flex;justify-content:space-between;gap:10px;padding:15px 0;border-bottom:1px solid var(--line)}.cart-line small{display:block;color:var(--muted);margin-top:5px}.qty{display:flex;align-items:center;gap:9px}.qty button{background:#30164a;color:#e9d5ff;border:0;border-radius:6px;padding:5px 9px}.total{display:flex;justify-content:space-between;font-size:19px;font-weight:bold;margin:22px 0}.empty{color:var(--muted);padding:30px 0}.checkout{width:100%;padding:14px}.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.info-grid{grid-template-columns:1fr}.nav-link{display:none}}
+@media(max-width:430px){main{padding:16px 13px 50px}.nav{padding:14px}.grid{gap:9px}.product-art{height:120px}.product-body{padding:11px}.product h3{font-size:15px}.add{padding:8px}.section-head h2{font-size:21px}}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">ESCOBAR</div>
- <div class="menu">✦ SHOP</div>
-</header>
+<header><div class="nav"><a class="logo" href="#">ESCOBAR</a><div class="nav-right"><a class="nav-link" href="#catalog">КАТАЛОГ</a><a class="nav-link" href="#about">О МАГАЗИНЕ</a><button class="cart-button" onclick="openCart()">КОРЗИНА <span id="cartCount">0</span></button></div></div></header>
 <main>
- <section class="hero">
-  <small>WELCOME TO</small>
-  <h1>ESCOBAR SHOP</h1>
-  <p>Стиль. Качество. Индивидуальность.</p>
-  <a href="#catalog" class="button">ОТКРЫТЬ КАТАЛОГ</a>
- </section>
-
- <h2 class="section-title" id="catalog">НАШ МАГАЗИН</h2>
- <div class="grid">
-  <div class="card">
-   <div class="symbol">✦</div>
-   <h3>Категория 01</h3>
-   <p>Ознакомьтесь с ассортиментом</p>
-  </div>
-  <div class="card">
-   <div class="symbol">◆</div>
-   <h3>Категория 02</h3>
-   <p>Новые коллекции и товары</p>
-  </div>
-  <div class="card">
-   <div class="symbol">✧</div>
-   <h3>Новинки</h3>
-   <p>Последние поступления</p>
-  </div>
-  <div class="card">
-   <div class="symbol">◇</div>
-   <h3>Информация</h3>
-   <p>О нашем магазине</p>
-  </div>
- </div>
-
- <div class="info">
-  <b>ESCOBAR SHOP</b><br>
-  Добро пожаловать в наш магазин.<br>
-  Свяжитесь с нами для получения информации.
- </div>
+<section class="hero"><span class="eyebrow">WELCOME TO ESCOBAR</span><h1>ESCOBAR<br>SHOP</h1><p>Добро пожаловать в наш магазин. Изучайте каталог, добавляйте товары в корзину и отправляйте заявку через Telegram.</p><a class="primary" href="#catalog">ОТКРЫТЬ КАТАЛОГ</a></section>
+<div class="section-head" id="catalog"><h2>КАТАЛОГ ТОВАРОВ</h2><span id="productCount">6 позиций</span></div>
+<div class="tools"><input id="search" type="search" placeholder="Поиск по каталогу..." oninput="renderProducts()"></div>
+<div class="grid" id="products"></div>
+<section class="info-grid" id="about"><div class="info"><b>БОЛЬШОЙ ВЫБОР</b><span>Удобный каталог с поиском товаров.</span></div><div class="info"><b>УДОБНЫЙ ЗАКАЗ</b><span>Соберите корзину и отправьте заявку в Telegram.</span></div><div class="info"><b>ПОДДЕРЖКА</b><span>Свяжитесь с менеджером по вопросам заказа.</span></div></section>
 </main>
 <footer>ESCOBAR SHOP © 2026</footer>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-head"><h2>ВАША КОРЗИНА</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total"><span>ИТОГО</span><span id="total">0 сом</span></div><button class="primary checkout" onclick="checkout()">ОТПРАВИТЬ ЗАКАЗ В TELEGRAM</button><p class="note">Сейчас в каталоге стоят демонстрационные позиции. Перед запуском заменим их на реальные товары, фотографии и цены.</p></aside></div>
+<script>
+const products=[
+{id:1,name:"Товар 01",category:"КАТЕГОРИЯ",description:"Добавьте описание и характеристики товара.",price:0,icon:"✦"},
+{id:2,name:"Товар 02",category:"КАТЕГОРИЯ",description:"Добавьте описание и характеристики товара.",price:0,icon:"◆"},
+{id:3,name:"Товар 03",category:"НОВИНКА",description:"Добавьте описание и характеристики товара.",price:0,icon:"✧"},
+{id:4,name:"Товар 04",category:"КАТЕГОРИЯ",description:"Добавьте описание и характеристики товара.",price:0,icon:"◇"},
+{id:5,name:"Товар 05",category:"КАТЕГОРИЯ",description:"Добавьте описание и характеристики товара.",price:0,icon:"✦"},
+{id:6,name:"Товар 06",category:"НОВИНКА",description:"Добавьте описание и характеристики товара.",price:0,icon:"◆"}];
+const cart={};const money=n=>new Intl.NumberFormat("ru-RU").format(n)+" сом";
+function renderProducts(){const q=document.getElementById("search").value.toLowerCase();const list=products.filter(p=>(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q));document.getElementById("productCount").textContent=list.length+" позиций";document.getElementById("products").innerHTML=list.map(p=>'<article class="product"><div class="product-art">'+p.icon+'</div><div class="product-body"><small>'+p.category+'</small><h3>'+p.name+'</h3><p>'+p.description+'</p><div class="product-bottom"><span class="price">'+(p.price?money(p.price):"Цена уточняется")+'</span><button class="add" onclick="addToCart('+p.id+')">В КОРЗИНУ</button></div></div></article>').join("")||'<p class="empty">Ничего не найдено.</p>'}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCart();openCart()}
+function updateCart(){const entries=Object.entries(cart).filter(([,q])=>q>0);document.getElementById("cartCount").textContent=entries.reduce((s,[,q])=>s+q,0);document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,q])=>{const p=products.find(x=>x.id===+id);return '<div class="cart-line"><div><b>'+p.name+'</b><small>'+(p.price?money(p.price):"Цена уточняется")+'</small></div><div class="qty"><button onclick="changeQty('+id+',-1)">−</button><span>'+q+'</span><button onclick="changeQty('+id+',1)">+</button></div></div>'}).join(""):'<p class="empty">Корзина пока пуста.</p>';const total=entries.reduce((s,[id,q])=>s+(products.find(p=>p.id===+id).price*q),0);document.getElementById("total").textContent=money(total)}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];updateCart()}
+function openCart(){document.getElementById("overlay").classList.add("open")}function closeCart(){document.getElementById("overlay").classList.remove("open")}
+function checkout(){const entries=Object.entries(cart).filter(([,q])=>q>0);if(!entries.length){alert("Сначала добавьте товары в корзину.");return}const lines=entries.map(([id,q])=>{const p=products.find(x=>x.id===+id);return p.name+" × "+q+" — "+(p.price?money(p.price*q):"цена уточняется")});const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id===+id).price*q,0);const msg="Здравствуйте! Хочу оформить заказ:\n"+lines.join("\n")+"\nИтого: "+money(total);window.open("https://t.me/share/url?url=https%3A%2F%2Ft.me%2FEscobarShopKG_bot&text="+encodeURIComponent(msg),"_blank")}
+renderProducts();updateCart();
+</script>
 </body>
 </html>
