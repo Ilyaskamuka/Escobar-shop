@@ -19,8 +19,8 @@ button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px
 <label for="password">Пароль</label><input id="password" type="password" required autocomplete="current-password" placeholder="Твой пароль Supabase">
 <div class="actions"><button class="primary" type="submit">Войти</button></div>
 <p id="loginStatus" class="status">Войди с паролем, который задал при создании пользователя в Supabase.</p>
-<form id="forgotForm" style="margin-top:12px"><button class="primary" type="submit" style="width:100%;min-height:48px">Отправить ссылку для сброса пароля</button><p id="forgotStatus" class="status">Нажми, чтобы отправить ссылку на Klinyt5@gmail.com.</p></form>
-</form></section>
+</form>
+<form id="forgotForm" style="margin-top:12px"><button class="primary" type="submit" style="width:100%;min-height:48px">Отправить ссылку для сброса пароля</button><p id="forgotStatus" class="status">Нажми, чтобы отправить ссылку на Klinyt5@gmail.com.</p></form></section>
 <section id="recovery" class="panel hidden"><h1 style="margin-top:0">Сброс пароля</h1><form id="recoveryForm"><label for="newPassword">Новый пароль</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Минимум 8 символов"><label for="confirmPassword">Повтори новый пароль</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Повтори пароль"><div class="actions"><button class="primary" type="submit">Сохранить новый пароль</button></div><p id="recoveryStatus" class="status">Введи новый пароль дважды.</p></form></section>
 <section id="app" class="hidden">
 <div class="actions" style="justify-content:space-between"><span id="signedIn" class="status"></span><button id="logout">Выйти</button></div>
