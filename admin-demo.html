@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090611"><title>ESCOBAR · ADMIN DEMO</title>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#171020;--line:#39254b;--violet:#a855f7;--muted:#a99bb7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#29113c 0,transparent 36%),var(--bg);color:#f8f5ff;font:15px Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 15px 60px}.brand{font-weight:900;letter-spacing:3px;color:#e9d5ff;font-size:21px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 20px}
+h1{font-size:27px;margin:22px 0 8px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.stat,.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat b{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+label{display:block;color:#d9c9e8;font-size:13px;margin:12px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e0a15;color:white;font:inherit}textarea{min-height:70px;resize:vertical}
+button{border:1px solid #7542a3;background:#28153b;color:white;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer}.primary{background:var(--violet);border-color:var(--violet)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.list{display:grid;gap:10px;margin-top:12px}.item{display:flex;gap:12px;align-items:center}.thumb{width:58px;height:58px;object-fit:cover;border-radius:10px;background:#2a173b;display:grid;place-items:center;font-size:23px;flex-shrink:0}.info{min-width:0;flex:1}.info b{display:block;overflow-wrap:anywhere}.info small{color:var(--muted)}.item button{padding:8px 10px}.danger{border-color:#81404c;background:#351720}.empty{padding:25px;text-align:center;color:var(--muted)}.warning{font-size:12px;color:#cbbbd8;line-height:1.5;margin-top:18px}
+</style></head>
+<body><main>
+<div class="brand">ESCOBAR · ADMIN</div>
+<div class="sub">Отдельный демонстрационный шаблон управления каталогом обычных разрешённых товаров. Не подключён к витрине или Telegram-боту.</div>
+<h1>Панель управления</h1>
+<div class="stats"><div class="stat"><b id="total">0</b><span>Позиций в каталоге</span></div><div class="stat"><b id="units">0</b><span>Всего единиц на остатке</span></div></div>
+<section class="panel">
+<h2 id="formTitle" style="margin:0 0 8px">Добавить товар</h2>
+<form id="form">
+<input id="editId" type="hidden">
+<label for="name">Название</label><input id="name" required maxlength="80" placeholder="Например, товар">
+<label for="price">Цена</label><input id="price" type="number" min="0" step="1" required placeholder="0">
+<label for="stock">Количество на складе</label><input id="stock" type="number" min="0" step="1" required placeholder="0">
+<label for="desc">Описание</label><textarea id="desc" maxlength="300" placeholder="Краткое описание"></textarea>
+<label for="photo">Фотография</label><input id="photo" type="file" accept="image/*">
+<div class="actions"><button class="primary" type="submit">Сохранить</button><button type="button" id="cancel" hidden>Отмена</button></div>
+</form></section>
+<h2 style="margin-top:26px">Каталог</h2><div id="list" class="list"></div>
+<p class="warning">Важно: данные сохраняются только в памяти этого браузера на этом устройстве. Это демонстрационный шаблон без серверной базы, входа администратора, синхронизации и защиты доступа. Не вводите сюда реальные данные магазина или клиентов.</p>
+</main>
+<script>
+const KEY='generic_admin_demo_v1';let products=[];try{products=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){products=[]}
+const $=id=>document.getElementById(id);let photoData='';
+function persist(){localStorage.setItem(KEY,JSON.stringify(products));render()}
+function reset(){ $('form').reset();$('editId').value='';photoData='';$('formTitle').textContent='Добавить товар';$('cancel').hidden=true}
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f){photoData='';return}if(f.size>1500000){alert('Выберите изображение меньше 1,5 МБ');e.target.value='';return}const r=new FileReader();r.onload=()=>photoData=r.result;r.readAsDataURL(f)});
+$('form').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const old=products.find(p=>p.id===id);const p={id:id||String(Date.now()),name:$('name').value.trim(),price:Number($('price').value),stock:Number($('stock').value),desc:$('desc').value.trim(),photo:photoData||(old&&old.photo)||''};if(old)products=products.map(x=>x.id===id?p:x);else products.unshift(p);persist();reset()});
+$('cancel').onclick=reset;
+function edit(id){const p=products.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('name').value=p.name;$('price').value=p.price;$('stock').value=p.stock;$('desc').value=p.desc;photoData=p.photo;$('formTitle').textContent='Изменить товар';$('cancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+function removeItem(id){if(confirm('Удалить эту позицию?')){products=products.filter(p=>p.id!==id);persist()}}
+function render(){$('total').textContent=products.length;$('units').textContent=products.reduce((s,p)=>s+p.stock,0);$('list').innerHTML=products.length?products.map(p=>'<article class="item"><div class="thumb">'+(p.photo?'<img src="'+p.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:10px">':'✦')+'</div><div class="info"><b>'+esc(p.name)+'</b><small>'+p.price.toLocaleString('ru-RU')+' · Остаток: '+p.stock+'</small></div><button onclick="edit(\''+p.id+'\')">Изм.</button><button class="danger" onclick="removeItem(\''+p.id+'\')">×</button></article>').join(''):'<div class="empty">Пока нет товаров. Добавьте первую позицию выше.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script></body></html>
